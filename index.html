@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>DMS — Dormitory Maintenance Service</title>
+  <style>
+    :root {
+      --navy:#173b67; --blue:#2468b2; --blue-soft:#eaf3ff;
+      --yellow:#f5c842; --yellow-soft:#fff7d9; --ink:#17263b;
+      --muted:#748196; --line:#e8edf3; --surface:#f6f8fb;
+      --green:#23845d; --green-soft:#e7f6ef; --orange:#c77a20;
+      --orange-soft:#fff1df; --red:#c64c4c; --shadow:0 10px 30px rgba(25,52,86,.07);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing:border-box }
+    body { margin:0; color:var(--ink); background:var(--surface); }
+    button,input,select,textarea { font:inherit }
+    button { cursor:pointer }
+    .app { min-height:100vh; display:grid; grid-template-columns:248px minmax(0,1fr); }
+    aside { background:#fff; border-right:1px solid var(--line); padding:26px 18px; display:flex; flex-direction:column; gap:30px; }
+    .brand { display:flex; align-items:center; gap:12px; padding:0 8px; }
+    .brand-mark { width:42px;height:42px;border-radius:13px;background:var(--navy);display:grid;place-items:center;color:#fff;font-weight:900;letter-spacing:-1px;position:relative; }
+    .brand-mark:after { content:""; position:absolute; width:9px;height:9px;border-radius:50%;background:var(--yellow);right:5px;top:5px;border:2px solid white; }
+    .brand-name { font-weight:850;letter-spacing:.02em;font-size:17px; }
+    .brand-sub { color:var(--muted);font-size:10px;letter-spacing:.13em;text-transform:uppercase;margin-top:2px; }
+    .nav-label { color:#9aa5b4;font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;padding:0 12px;margin-bottom:9px; }
+    nav { display:grid;gap:5px; }
+    .nav-item { border:0;background:transparent;color:#617087;padding:12px 13px;border-radius:11px;display:flex;align-items:center;gap:12px;text-align:left;font-size:13px;font-weight:650;width:100%; }
+    .nav-item .ico { width:20px;text-align:center;font-size:16px; }
+    .nav-item.active { background:var(--blue-soft);color:var(--blue); }
+    .nav-item:hover:not(.active) { background:#f6f8fb; }
+    .sidebar-bottom { margin-top:auto; }
+    .help-card { background:var(--yellow-soft);border:1px solid #f4e5a9;border-radius:15px;padding:15px; }
+    .help-card strong { font-size:12px;display:block;margin-bottom:5px; }
+    .help-card p { color:#7c6a36;font-size:11px;line-height:1.55;margin:0 0 12px; }
+    .help-card button { border:0;background:var(--navy);color:white;border-radius:8px;padding:8px 10px;font-size:11px;font-weight:700; }
+    .profile { display:flex;align-items:center;gap:10px;padding:15px 7px 0;margin-top:14px;border-top:1px solid var(--line); }
+    .avatar { width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#dceaff;color:var(--navy);font-size:12px;font-weight:800; }
+    .profile strong { display:block;font-size:12px; }
+    .profile small { color:var(--muted);font-size:10px; }
+    main { min-width:0;padding:27px 34px 45px;max-width:1600px;width:100%;margin:0 auto; }
+    .topbar { display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:30px; }
+    .crumb { color:var(--muted);font-size:12px; }
+    .crumb b { color:var(--ink);font-weight:700; }
+    .top-actions { display:flex;align-items:center;gap:12px; }
+    .campus-pill { background:#fff;border:1px solid var(--line);border-radius:30px;padding:8px 12px;font-size:11px;color:#52647c;display:flex;align-items:center;gap:7px; }
+    .bell { width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;position:relative;color:#50627a; }
+    .bell:after { content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:var(--yellow);top:7px;right:7px;border:1px solid white; }
+    .eyebrow { color:var(--blue);font-size:10px;font-weight:850;letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px; }
+    h1 { font-size:27px;letter-spacing:-.8px;margin:0;font-weight:800; }
+    .intro { color:var(--muted);font-size:13px;margin:8px 0 0; }
+    .page-head { display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:24px; }
+    .primary { border:0;background:var(--navy);color:white;border-radius:10px;padding:12px 16px;font-size:12px;font-weight:750;box-shadow:0 5px 12px #173b6722; }
+    .primary:hover { background:#214d80; }
+    .secondary { border:1px solid var(--line);background:#fff;color:#42536b;border-radius:9px;padding:9px 12px;font-size:11px;font-weight:700; }
+    .stats { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px; }
+    .stat { background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px 18px;box-shadow:0 2px 8px #1d365208; }
+    .stat-top { display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;font-weight:650; }
+    .stat-icon { width:31px;height:31px;border-radius:10px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);font-size:15px; }
+    .stat strong { display:block;font-size:27px;letter-spacing:-1px;margin:12px 0 3px; }
+    .stat small { color:#9aa5b4;font-size:10px; }
+    .stat:nth-child(2) .stat-icon { background:var(--yellow-soft);color:#a77a0a; }
+    .stat:nth-child(3) .stat-icon { background:var(--orange-soft);color:var(--orange); }
+    .stat:nth-child(4) .stat-icon { background:var(--green-soft);color:var(--green); }
+    .content-grid { display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,.85fr);gap:17px;align-items:start; }
+    .panel { background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 2px 8px #1d365208;min-width:0; }
+    .panel-head { padding:18px 19px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px; }
+    .panel-head h2 { font-size:14px;margin:0;font-weight:800; }
+    .panel-head p { color:var(--muted);font-size:10px;margin:5px 0 0; }
+    .filter-row { display:flex;gap:8px;padding:0 19px 14px; }
+    .search { border:1px solid var(--line);background:#fbfcfe;border-radius:8px;padding:9px 11px;font-size:11px;min-width:0;flex:1;outline:none; }
+    .search:focus,input:focus,select:focus,textarea:focus { border-color:#7ca9db;box-shadow:0 0 0 3px #2468b21a; }
+    .filter { border:1px solid var(--line);background:white;border-radius:8px;padding:8px 10px;color:#627188;font-size:11px; }
+    table { border-collapse:collapse;width:100%;text-align:left; }
+    th { color:#9aa5b4;font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;padding:11px 18px;border-top:1px solid #f0f2f6;border-bottom:1px solid #f0f2f6;white-space:nowrap; }
+    td { padding:14px 18px;border-bottom:1px solid #f1f3f6;font-size:11px;vertical-align:middle; }
+    tr:last-child td { border-bottom:0; }
+    tbody tr { cursor:pointer; }
+    tbody tr:hover { background:#fbfcff; }
+    .case-title { display:block;font-weight:750;font-size:11px;margin-bottom:4px; }
+    .case-id { color:#9aa5b4;font-size:9px; }
+    .location { color:#6f7d91;white-space:nowrap; }
+    .status { display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:30px;font-size:9px;font-weight:800;white-space:nowrap; }
+    .status:before { content:"";width:5px;height:5px;border-radius:50%;background:currentColor; }
+    .s-new { background:#eef3ff;color:#4b72b9; }
+    .s-progress { background:var(--orange-soft);color:#b36c16; }
+    .s-done { background:var(--green-soft);color:var(--green); }
+    .s-wait { background:#f1f2f5;color:#68758a; }
+    .priority { font-size:9px;font-weight:750; }
+    .p-high { color:#c64c4c; }.p-normal { color:#a77a0a; }.p-low { color:#718096; }
+    .right-stack { display:grid;gap:16px; }
+    .highlight { background:var(--navy);color:#fff;border-radius:15px;padding:19px;position:relative;overflow:hidden; }
+    .highlight:after { content:"";position:absolute;width:135px;height:135px;border:1px solid #ffffff22;border-radius:50%;right:-44px;top:-50px;box-shadow:0 0 0 17px #ffffff0c,0 0 0 34px #ffffff08; }
+    .highlight .eyebrow { color:#f4d66d; }
+    .highlight h3 { margin:0;font-size:16px;line-height:1.35;max-width:220px;position:relative;z-index:1; }
+    .highlight p { color:#d0dced;font-size:11px;line-height:1.6;margin:9px 0 15px;max-width:230px;position:relative;z-index:1; }
+    .highlight button { border:0;border-radius:8px;background:var(--yellow);color:#27364b;padding:9px 12px;font-size:10px;font-weight:850;position:relative;z-index:1; }
+    .activity { padding:0 19px 18px; }
+    .activity-item { display:grid;grid-template-columns:27px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid #f0f2f6; }
+    .activity-item:last-child { border-bottom:0;padding-bottom:0; }
+    .activity-icon { width:26px;height:26px;border-radius:9px;background:var(--blue-soft);display:grid;place-items:center;color:var(--blue);font-size:11px; }
+    .activity-item strong { display:block;font-size:10px;margin:1px 0 4px; }
+    .activity-item p { color:var(--muted);font-size:9px;margin:0;line-height:1.45; }
+    .activity-item time { display:block;color:#a2adba;font-size:9px;margin-top:5px; }
+    .legend { display:flex;gap:12px;flex-wrap:wrap;padding:12px 19px;border-top:1px solid #f0f2f6;color:#8a96a8;font-size:9px; }
+    .legend span { display:flex;align-items:center;gap:5px; }
+    .legend i { width:6px;height:6px;border-radius:50%;background:currentColor; }
+    .mobile-menu { display:none; }
+    .toast { position:fixed;bottom:22px;right:22px;background:#183b66;color:white;padding:12px 16px;border-radius:10px;font-size:12px;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:30; }
+    .toast.show { opacity:1;transform:translateY(0); }
+    .modal-backdrop { position:fixed;inset:0;background:#10233c77;display:none;align-items:center;justify-content:center;padding:20px;z-index:20; }
+    .modal-backdrop.open { display:flex; }
+    .modal { background:white;width:min(560px,100%);border-radius:17px;box-shadow:0 25px 70px #0c203744;overflow:hidden; }
+    .modal-head { padding:20px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center; }
+    .modal-head h2 { margin:0;font-size:16px; }
+    .close { border:0;background:#f1f4f8;border-radius:50%;width:30px;height:30px;color:#637187;font-size:17px; }
+    .form { padding:20px 22px 22px;display:grid;gap:13px; }
+    .field { display:grid;gap:6px; }
+    .field label { font-size:10px;font-weight:800;color:#53647a; }
+    .field input,.field select,.field textarea { border:1px solid var(--line);border-radius:8px;padding:10px 11px;font-size:11px;outline:none;width:100%;background:#fff; }
+    .field textarea { min-height:82px;resize:vertical; }
+    .form-grid { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
+    .form-foot { display:flex;justify-content:flex-end;gap:8px;margin-top:4px; }
+    .notice { color:#8793a4;font-size:9px;line-height:1.5;background:#f7f9fc;padding:10px;border-radius:8px; }
+    @media(max-width:1050px) { .app{grid-template-columns:215px minmax(0,1fr)}main{padding:24px}.content-grid{grid-template-columns:1fr}.right-stack{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(2,1fr)} }
+    @media(max-width:720px) {
+      .app{display:block} aside{display:none} main{padding:18px 14px 35px}
+      .topbar{margin-bottom:23px}.campus-pill{display:none}.mobile-menu{display:inline-grid;place-items:center;width:35px;height:35px;border:1px solid var(--line);border-radius:9px;background:white;margin-right:9px}
+      .page-head{align-items:flex-start;flex-direction:column}.page-head .primary{width:100%}
+      h1{font-size:23px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:23px}
+      .right-stack{grid-template-columns:1fr}.panel{overflow:hidden}.filter-row{flex-wrap:wrap}
+      .table-wrap{overflow-x:auto}table{min-width:620px}.topbar{align-items:center}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="brand-mark">D</div>
+      <div><div class="brand-name">DMS</div><div class="brand-sub">Dormitory Maintenance</div></div>
+    </div>
+    <div>
+      <div class="nav-label">Workspace</div>
+      <nav>
+        <button class="nav-item active" data-view="overview"><span class="ico">▦</span> Overview</button>
+        <button class="nav-item" data-view="requests"><span class="ico">▤</span> Maintenance requests</button>
+        <button class="nav-item" data-view="tracking"><span class="ico">◷</span> Track my requests</button>
+        <button class="nav-item" data-view="insights"><span class="ico">▥</span> Reports & insights</button>
+      </nav>
+    </div>
+    <div>
+      <div class="nav-label">Management</div>
+      <nav>
+        <button class="nav-item" data-view="dorms"><span class="ico">⌂</span> Dormitory areas</button>
+        <button class="nav-item" data-view="team"><span class="ico">♙</span> Maintenance team</button>
+      </nav>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="help-card">
+        <strong>Need to report an issue?</strong>
+        <p>Tell the dormitory team what needs attention. You can follow every update here.</p>
+        <button id="sidebarReport">＋ Submit a request</button>
+      </div>
+      <div class="profile">
+        <div class="avatar">ST</div>
+        <div><strong>Demo User</strong><small>Student · MWIT</small></div>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div style="display:flex;align-items:center"><button class="mobile-menu" aria-label="Menu">☰</button><div class="crumb">Workspace <span style="padding:0 7px;color:#c0c8d2">/</span> <b id="crumb">Overview</b></div></div>
+      <div class="top-actions"><div class="campus-pill"><span style="color:#d5a916">●</span> Mahidol Wittayanusorn School</div><button class="bell" aria-label="Notifications">♧</button></div>
+    </div>
+
+    <section class="page-head">
+      <div><div class="eyebrow">Dormitory care, made clearer</div><h1 id="pageTitle">Good morning, Demo User <span style="font-size:20px">✦</span></h1><p class="intro" id="pageIntro">A clear overview of maintenance activity across the dormitory.</p></div>
+      <button class="primary" id="newRequest">＋ &nbsp; New maintenance request</button>
+    </section>
+
+    <section class="stats">
+      <article class="stat"><div class="stat-top"><span>Total requests</span><span class="stat-icon">▤</span></div><strong id="totalCount">24</strong><small>All requests recorded</small></article>
+      <article class="stat"><div class="stat-top"><span>Awaiting review</span><span class="stat-icon">◷</span></div><strong id="newCount">05</strong><small>Needs teacher attention</small></article>
+      <article class="stat"><div class="stat-top"><span>In progress</span><span class="stat-icon">⚒</span></div><strong id="progressCount">08</strong><small>Currently being handled</small></article>
+      <article class="stat"><div class="stat-top"><span>Resolved</span><span class="stat-icon">✓</span></div><strong id="doneCount">11</strong><small>Successfully completed</small></article>
+    </section>
+
+    <section class="content-grid">
+      <div class="panel">
+        <div class="panel-head"><div><h2>Recent maintenance requests</h2><p>Review reported issues and follow their progress</p></div><button class="secondary" id="viewAll">View all ↗</button></div>
+        <div class="filter-row"><input class="search" id="searchInput" placeholder="⌕  Search by issue, ID or location..."><select class="filter" id="statusFilter"><option value="all">All statuses</option><option value="New">New</option><option value="In progress">In progress</option><option value="Resolved">Resolved</option><option value="On hold">On hold</option></select></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Request</th><th>Location</th><th>Reported by</th><th>Priority</th><th>Status</th></tr></thead>
+            <tbody id="requestRows">
+              <tr data-id="DMS-024"><td><span class="case-title">Air conditioner not cooling</span><span class="case-id">DMS-024 · Dec 08, 2026</span></td><td class="location">Dorm A · Room 304</td><td>N. Kittipong</td><td><span class="priority p-high">● High</span></td><td><span class="status s-progress">In progress</span></td></tr>
+              <tr data-id="DMS-023"><td><span class="case-title">Bathroom tap is leaking</span><span class="case-id">DMS-023 · Dec 07, 2026</span></td><td class="location">Dorm B · Room 218</td><td>P. Sirin</td><td><span class="priority p-normal">● Normal</span></td><td><span class="status s-new">New</span></td></tr>
+              <tr data-id="DMS-022"><td><span class="case-title">Ceiling light not working</span><span class="case-id">DMS-022 · Dec 07, 2026</span></td><td class="location">Dorm A · Room 116</td><td>T. Napat</td><td><span class="priority p-normal">● Normal</span></td><td><span class="status s-done">Resolved</span></td></tr>
+              <tr data-id="DMS-021"><td><span class="case-title">Wi-Fi connection unstable</span><span class="case-id">DMS-021 · Dec 06, 2026</span></td><td class="location">Dorm C · 3rd Floor</td><td>W. Ploy</td><td><span class="priority p-low">● Low</span></td><td><span class="status s-wait">On hold</span></td></tr>
+              <tr data-id="DMS-020"><td><span class="case-title">Wardrobe door came loose</span><span class="case-id">DMS-020 · Dec 05, 2026</span></td><td class="location">Dorm B · Room 105</td><td>K. Than</td><td><span class="priority p-low">● Low</span></td><td><span class="status s-progress">In progress</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="legend"><span style="color:#4b72b9"><i></i> New</span><span style="color:#b36c16"><i></i> In progress</span><span style="color:#23845d"><i></i> Resolved</span><span style="color:#68758a"><i></i> On hold</span></div>
+      </div>
+
+      <div class="right-stack">
+        <div class="highlight"><div class="eyebrow">A better dorm, together</div><h3>Small issues deserve timely attention.</h3><p>Report a problem, let the dormitory team take it from there, and stay informed at every step.</p><button id="highlightReport">Report an issue &nbsp;→</button></div>
+        <div class="panel">
+          <div class="panel-head"><div><h2>Latest activity</h2><p>Recent updates from the maintenance team</p></div><span style="font-size:17px;color:#a1adbd">···</span></div>
+          <div class="activity">
+            <div class="activity-item"><div class="activity-icon">⚒</div><div><strong>Technician assigned</strong><p>Air conditioner · Dorm A, Room 304</p><time>Today, 09:12 · Updated by Dorm Teacher</time></div></div>
+            <div class="activity-item"><div class="activity-icon">✓</div><div><strong>Request resolved</strong><p>Ceiling light · Dorm A, Room 116</p><time>Yesterday, 16:40 · Updated by Maintenance</time></div></div>
+            <div class="activity-item"><div class="activity-icon">＋</div><div><strong>New request submitted</strong><p>Bathroom tap · Dorm B, Room 218</p><time>Yesterday, 14:05 · Submitted by Student</time></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="requestModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head"><div><div class="eyebrow" style="margin:0 0 4px">Student request form</div><h2 id="modalTitle">Report a maintenance issue</h2></div><button class="close" id="closeModal" aria-label="Close">×</button></div>
+    <form class="form" id="reportForm">
+      <div class="field"><label for="issue">What needs to be fixed?</label><input id="issue" required placeholder="e.g. Air conditioner is not cooling"></div>
+      <div class="form-grid">
+        <div class="field"><label for="dorm">Dormitory</label><select id="dorm" required><option value="">Select dormitory</option><option>Dorm A</option><option>Dorm B</option><option>Dorm C</option></select></div>
+        <div class="field"><label for="room">Room / area</label><input id="room" required placeholder="e.g. Room 304"></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="category">Issue category</label><select id="category"><option>Electrical</option><option>Plumbing</option><option>Furniture</option><option>Air conditioning</option><option>Internet / network</option><option>Other</option></select></div>
+        <div class="field"><label for="priority">Urgency</label><select id="priority"><option>Normal</option><option>Low</option><option>High</option></select></div>
+      </div>
+      <div class="field"><label for="description">Description</label><textarea id="description" placeholder="Describe what happened and when you noticed it..."></textarea></div>
+      <div class="notice">This is a visual prototype. Submissions are shown locally for demonstration only; a connected backend will securely save requests and notify the dormitory team.</div>
+      <div class="form-foot"><button type="button" class="secondary" id="cancelModal">Cancel</button><button class="primary" type="submit">Submit request →</button></div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast">Request added to this demo.</div>
+
+<script>
+  // Prototype only: replace this in-memory data with API calls when the backend is added.
+  // Suggested API: POST /api/requests, GET /api/requests, GET /api/requests/:id
+  // Teacher workflow: PATCH /api/requests/:id/status and POST /api/requests/:id/updates
+  let demoRequests = [
+    {id:"DMS-024",title:"Air conditioner not cooling",location:"Dorm A · Room 304",reporter:"N. Kittipong",priority:"High",status:"In progress"},
+    {id:"DMS-023",title:"Bathroom tap is leaking",location:"Dorm B · Room 218",reporter:"P. Sirin",priority:"Normal",status:"New"},
+    {id:"DMS-022",title:"Ceiling light not working",location:"Dorm A · Room 116",reporter:"T. Napat",priority:"Normal",status:"Resolved"},
+    {id:"DMS-021",title:"Wi-Fi connection unstable",location:"Dorm C · 3rd Floor",reporter:"W. Ploy",priority:"Low",status:"On hold"},
+    {id:"DMS-020",title:"Wardrobe door came loose",location:"Dorm B · Room 105",reporter:"K. Than",priority:"Low",status:"In progress"}
+  ];
+  // Restore this browser's demo data. This is local-only, not a shared database.
+  try { const saved = JSON.parse(localStorage.getItem("dms.requests") || "null"); if (Array.isArray(saved)) demoRequests = saved; } catch (_) {}
+  const saveRequests = () => { try { localStorage.setItem("dms.requests", JSON.stringify(demoRequests)); } catch (_) { showToast("Could not save in this browser."); } };
+  const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const modal=document.getElementById("requestModal"), toast=document.getElementById("toast");
+  function openModal(){modal.classList.add("open");document.getElementById("issue").focus()}
+  function closeModal(){modal.classList.remove("open")}
+  ["newRequest","sidebarReport","highlightReport"].forEach(id=>document.getElementById(id).addEventListener("click",openModal));
+  ["closeModal","cancelModal"].forEach(id=>document.getElementById(id).addEventListener("click",closeModal));
+  modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
+  function showToast(message){toast.textContent=message;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2600)}
+  function renderRows(){
+    const query=document.getElementById("searchInput").value.toLowerCase();
+    const filter=document.getElementById("statusFilter").value;
+    const trackingOnly = document.body.dataset.view === "tracking";
+    const rows=demoRequests.filter(r=>(!trackingOnly||r.reporter==="You")&&(filter==="all"||r.status===filter)&&[r.id,r.title,r.location,r.reporter].join(" ").toLowerCase().includes(query));
+    const cls={"New":"s-new","In progress":"s-progress","Resolved":"s-done","On hold":"s-wait"};
+    document.getElementById("requestRows").innerHTML=rows.map(r=>`<tr data-id="${escapeHTML(r.id)}"><td><span class="case-title">${escapeHTML(r.title)}</span><span class="case-id">${escapeHTML(r.id)} · Demo request</span></td><td class="location">${escapeHTML(r.location)}</td><td>${escapeHTML(r.reporter)}</td><td><span class="priority ${r.priority==="High"?"p-high":r.priority==="Normal"?"p-normal":"p-low"}">● ${escapeHTML(r.priority)}</span></td><td><span class="status ${cls[r.status]||"s-wait"}">${escapeHTML(r.status)}</span></td></tr>`).join("")||'<tr><td colspan="5" style="color:#8a96a8;text-align:center;padding:28px">No matching requests found.</td></tr>';
+    document.getElementById("totalCount").textContent=String(24+Math.max(0,demoRequests.length-5)).padStart(2,"0");
+    document.getElementById("newCount").textContent=String(demoRequests.filter(r=>r.status==="New").length+4).padStart(2,"0");
+    document.getElementById("progressCount").textContent=String(demoRequests.filter(r=>r.status==="In progress").length+6).padStart(2,"0");
+    document.getElementById("doneCount").textContent=String(demoRequests.filter(r=>r.status==="Resolved").length+9).padStart(2,"0");
+    document.querySelectorAll("#requestRows tr[data-id]").forEach(row=>row.addEventListener("click",()=>openDetails(row.dataset.id)));
+  }
+  document.getElementById("searchInput").addEventListener("input",renderRows);
+  document.getElementById("statusFilter").addEventListener("change",renderRows);
+  document.getElementById("reportForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const id="DMS-"+String(25+demoRequests.length-5).padStart(3,"0");
+    demoRequests.unshift({id,title:document.getElementById("issue").value,description:document.getElementById("description").value,category:document.getElementById("category").value,location:document.getElementById("dorm").value+" · "+document.getElementById("room").value,reporter:"You",priority:document.getElementById("priority").value,status:"New",updates:[{text:"Request submitted",date:new Date().toLocaleString()}]});
+    saveRequests();renderRows();e.target.reset();closeModal();showToast("Demo request submitted · "+id);
+  });
+  document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("click",()=>{
+    document.querySelectorAll(".nav-item").forEach(b=>b.classList.remove("active"));button.classList.add("active");
+    const view=button.dataset.view;
+    const titles={overview:"Good morning, Demo User ✦",requests:"Maintenance requests",tracking:"Track my requests",insights:"Reports & insights",dorms:"Dormitory areas",team:"Maintenance team"};
+    const intros={overview:"A clear overview of maintenance activity across the dormitory.",requests:"Review, assign and update reported maintenance issues.",tracking:"Follow the progress of issues you have reported.",insights:"A snapshot of maintenance performance across the dormitory.",dorms:"Manage dormitory buildings, rooms and shared spaces.",team:"Coordinate the people responsible for keeping the dormitory running."};
+    document.getElementById("pageTitle").textContent=titles[view];document.getElementById("pageIntro").textContent=intros[view];document.getElementById("crumb").textContent=button.textContent.trim();
+    document.body.dataset.view=view;
+    renderRows();
+    if(view==="tracking") showToast("Showing requests submitted by You.");
+    else if(["insights","dorms","team"].includes(view)) showToast("This section is a prototype placeholder.");
+  }));
+  document.getElementById("viewAll").addEventListener("click",()=>{document.querySelector('[data-view="requests"]').click()});
+  // Request details and a simple maintenance-team status/update workflow.
+  const detailBackdrop=document.createElement("div");
+  detailBackdrop.className="modal-backdrop";detailBackdrop.id="detailBackdrop";
+  detailBackdrop.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-head"><div><div class="eyebrow" style="margin:0 0 4px">Request details</div><h2 id="detailTitle">Maintenance request</h2></div><button class="close" id="closeDetails" aria-label="Close">×</button></div>
+    <div class="form" id="detailContent"></div></div>`;
+  document.body.appendChild(detailBackdrop);
+  function openDetails(id){
+    const r=demoRequests.find(item=>item.id===id);if(!r)return;
+    document.getElementById("detailTitle").textContent=r.title;
+    const updates=Array.isArray(r.updates)?r.updates:[];
+    document.getElementById("detailContent").innerHTML=`
+      <div class="notice"><strong>${escapeHTML(r.id)}</strong> · ${escapeHTML(r.location)}<br>Reported by ${escapeHTML(r.reporter)} · ${escapeHTML(r.priority)} priority<br>Category: ${escapeHTML(r.category||"Not specified")}</div>
+      <div class="field"><label>Description</label><div>${escapeHTML(r.description||"No additional description provided.")}</div></div>
+      <div class="field"><label for="detailStatus">Update status (demo teacher workflow)</label><select id="detailStatus"><option>New</option><option>Under review</option><option>In progress</option><option>On hold</option><option>Resolved</option><option>Student confirmation</option></select></div>
+      <div class="field"><label for="detailNote">Progress note</label><textarea id="detailNote" placeholder="Add an update for the student..."></textarea></div>
+      <div class="form-foot"><button class="primary" id="saveUpdate">Save update</button></div>
+      <div class="field"><label>Update history</label><div>${updates.length?updates.slice().reverse().map(u=>`<div class="notice" style="margin-bottom:6px">${escapeHTML(u.text)}<br><small>${escapeHTML(u.date)}</small></div>`).join(""):"<span style='color:#8793a4;font-size:11px'>No updates yet.</span>"}</div></div>`;
+    document.getElementById("detailStatus").value=r.status;
+    detailBackdrop.classList.add("open");
+    document.getElementById("saveUpdate").addEventListener("click",()=>{
+      const status=document.getElementById("detailStatus").value,note=document.getElementById("detailNote").value.trim();
+      const changed=status!==r.status;
+      r.status=status;r.updates=Array.isArray(r.updates)?r.updates:[];
+      if(changed||note)r.updates.push({text:(changed?"Status changed to "+status+". ":"")+note,date:new Date().toLocaleString()});
+      saveRequests();renderRows();openDetails(id);showToast("Request updated.");
+    });
+  }
+  document.getElementById("closeDetails").addEventListener("click",()=>detailBackdrop.classList.remove("open"));
+  detailBackdrop.addEventListener("click",e=>{if(e.target===detailBackdrop)detailBackdrop.classList.remove("open")});
+  renderRows();
+</script>
+</body>
+</html>
