@@ -288,6 +288,33 @@
     demoRequests.unshift({id,title:document.getElementById("issue").value,description:document.getElementById("description").value,category:document.getElementById("category").value,location:document.getElementById("dorm").value+" · "+document.getElementById("room").value,reporter:"You",priority:document.getElementById("priority").value,status:"New",updates:[{text:"Request submitted",date:new Date().toLocaleString()}]});
     saveRequests();renderRows();e.target.reset();closeModal();showToast("Demo request submitted · "+id);
   });
+
+  const dashboardPanelMarkup=document.querySelector(".content-grid > .panel").innerHTML;
+  const dashboardSideMarkup=document.querySelector(".right-stack").innerHTML;
+  function restoreDashboardMarkup(){
+    document.querySelector(".content-grid > .panel").innerHTML=dashboardPanelMarkup;
+    document.querySelector(".right-stack").innerHTML=dashboardSideMarkup;
+  }
+  function renderDemoSection(view){
+    const panel=document.querySelector(".content-grid > .panel");
+    const side=document.querySelector(".right-stack");
+    if(view==="insights"){
+      const total=demoRequests.length;
+      const open=demoRequests.filter(r=>r.status!=="Resolved").length;
+      const resolved=demoRequests.filter(r=>r.status==="Resolved").length;
+      const count=status=>demoRequests.filter(r=>r.status===status).length;
+      panel.innerHTML='<div class="panel-head"><div><h2>Maintenance performance</h2><p>Summary calculated from the requests in this browser demo</p></div></div><div class="metric-grid"><div class="metric"><strong>'+total+'</strong><span>Total requests</span></div><div class="metric"><strong>'+open+'</strong><span>Open requests</span></div><div class="metric"><strong>'+resolved+'</strong><span>Resolved requests</span></div></div><div class="management-list">'+["New","Under review","In progress","On hold","Student confirmation","Resolved"].map(st=>'<div class="management-row"><strong>'+st+'</strong><span>'+count(st)+'</span></div>').join("")+'</div>';
+      side.innerHTML='<div class="highlight"><div class="eyebrow">Demo analytics</div><h3>Track the work, not just the number.</h3><p>These figures update when demo requests are submitted or their status changes.</p></div>';
+    } else if(view==="dorms"){
+      panel.innerHTML='<div class="panel-head"><div><h2>Dormitory areas</h2><p>Example buildings and request volume in the demo</p></div></div><div class="management-list">'+["Dorm A","Dorm B","Dorm C"].map(d=>'<div class="management-row"><div><strong>'+d+'</strong><small>'+demoRequests.filter(r=>r.location.startsWith(d)).length+' requests in this demo</small></div><button class="secondary" data-dorm="'+d+'">View requests</button></div>').join("")+'</div>';
+      panel.querySelectorAll("[data-dorm]").forEach(button=>button.addEventListener("click",()=>{document.getElementById("searchInput").value=button.dataset.dorm;document.querySelector('[data-view="requests"]').click();}));
+      side.innerHTML='<div class="highlight"><div class="eyebrow">Dormitory coverage</div><h3>Keep every area visible.</h3><p>Choose a building to see its maintenance requests. Room and building records are sample data.</p></div>';
+    } else if(view==="team"){
+      panel.innerHTML='<div class="panel-head"><div><h2>Maintenance team</h2><p>Illustrative staff roles — not connected to real school accounts</p></div></div><div class="management-list">'+[['DT','Dormitory teacher','Reviews reports and coordinates maintenance'],['MT','Maintenance technician','Inspects and repairs reported issues'],['AD','DMS administrator','Manages access and system settings']].map(x=>'<div class="management-row"><div><strong>'+x[1]+'</strong><small>'+x[2]+'</small></div><div class="avatar">'+x[0]+'</div></div>').join("")+'</div>';
+      side.innerHTML='<div class="highlight"><div class="eyebrow">Team workspace</div><h3>Clear responsibilities help repairs move faster.</h3><p>In the real system, staff information and assignments would come from an approved school directory.</p></div>';
+    }
+  }
+
   document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("click",()=>{
     document.querySelectorAll(".nav-item").forEach(b=>b.classList.remove("active"));button.classList.add("active");
     const view=button.dataset.view;
@@ -295,9 +322,8 @@
     const intros={overview:"A clear overview of maintenance activity across the dormitory.",requests:"Review, assign and update reported maintenance issues.",tracking:"Follow the progress of issues you have reported.",insights:"A snapshot of maintenance performance across the dormitory.",dorms:"Manage dormitory buildings, rooms and shared spaces.",team:"Coordinate the people responsible for keeping the dormitory running."};
     document.getElementById("pageTitle").textContent=titles[view];document.getElementById("pageIntro").textContent=intros[view];document.getElementById("crumb").textContent=button.textContent.trim();
     document.body.dataset.view=view;
-    renderRows();
+    if(["insights","dorms","team"].includes(view)){renderDemoSection(view);}else{restoreDashboardMarkup();renderRows();}
     if(view==="tracking") showToast("Showing requests submitted by You.");
-    else if(["insights","dorms","team"].includes(view)) showToast("This section is a prototype placeholder.");
   }));
   document.getElementById("viewAll").addEventListener("click",()=>{document.querySelector('[data-view="requests"]').click()});
   // Request details and a simple maintenance-team status/update workflow.
@@ -353,6 +379,7 @@
 
   // Demo-only role preview: this is not real MWIT authentication or authorization.
   function setRole(role){
+    restoreDashboardMarkup();
     currentRole=role;
     const teacher=role==="teacher";
     document.getElementById("roleSelect").value=role;
