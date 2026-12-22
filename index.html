@@ -192,7 +192,7 @@
     <section class="content-grid">
       <div class="panel">
         <div class="panel-head"><div><h2>Recent maintenance requests</h2><p>Review reported issues and follow their progress</p></div><button class="secondary" id="viewAll">View all ↗</button></div>
-        <div class="filter-row"><input class="search" id="searchInput" placeholder="⌕  Search by issue, ID or location..."><select class="filter" id="statusFilter"><option value="all">All statuses</option><option value="New">New</option><option value="In progress">In progress</option><option value="Resolved">Resolved</option><option value="On hold">On hold</option></select></div>
+        <div class="filter-row"><input class="search" id="searchInput" placeholder="⌕  Search by issue, ID or location..."><select class="filter" id="statusFilter"><option value="all">All statuses</option><option value="New">New</option><option value="Under review">Under review</option><option value="In progress">In progress</option><option value="On hold">On hold</option><option value="Student confirmation">Student confirmation</option><option value="Resolved">Resolved</option></select></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Request</th><th>Location</th><th>Reported by</th><th>Priority</th><th>Status</th></tr></thead>
@@ -253,7 +253,7 @@
     {id:"DMS-023",title:"Bathroom tap is leaking",location:"Dorm B · Room 218",reporter:"P. Sirin",priority:"Normal",status:"New"},
     {id:"DMS-022",title:"Ceiling light not working",location:"Dorm A · Room 116",reporter:"T. Napat",priority:"Normal",status:"Resolved"},
     {id:"DMS-021",title:"Wi-Fi connection unstable",location:"Dorm C · 3rd Floor",reporter:"W. Ploy",priority:"Low",status:"On hold"},
-    {id:"DMS-020",title:"Wardrobe door came loose",location:"Dorm B · Room 105",reporter:"K. Than",priority:"Low",status:"In progress"},\n    {id:"DMS-019",title:"Desk drawer is stuck",location:"Dorm A · Room 212",reporter:"You",priority:"Normal",status:"In progress",category:"Furniture",description:"The top drawer is stuck and cannot be opened.",updates:[{text:"Maintenance team is checking the drawer runners.",date:"Dec 21, 2026 · 13:20"}]},\n    {id:"DMS-018",title:"Shower drain is clogged",location:"Dorm A · Room 212",reporter:"You",priority:"High",status:"Resolved",category:"Plumbing",description:"Water was draining very slowly from the shower.",updates:[{text:"Drain cleared. Please confirm that the issue is fixed.",date:"Dec 20, 2026 · 15:45"}]}
+    {id:"DMS-020",title:"Wardrobe door came loose",location:"Dorm B · Room 105",reporter:"K. Than",priority:"Low",status:"In progress"},\n    {id:"DMS-019",title:"Desk drawer is stuck",location:"Dorm A · Room 212",reporter:"You",priority:"Normal",status:"In progress",category:"Furniture",description:"The top drawer is stuck and cannot be opened.",updates:[{text:"Maintenance team is checking the drawer runners.",date:"Dec 21, 2026 · 13:20"}]},\n    {id:"DMS-018",title:"Shower drain is clogged",location:"Dorm A · Room 212",reporter:"You",priority:"High",status:"Student confirmation",category:"Plumbing",description:"Water was draining very slowly from the shower.",updates:[{text:"Drain cleared. Please confirm that the issue is fixed.",date:"Dec 20, 2026 · 15:45"}]}
   ];
   // Restore this browser's demo data. This is local-only, not a shared database.
   try { const saved = JSON.parse(localStorage.getItem("dms.requests") || "null"); if (Array.isArray(saved)) demoRequests = saved; } catch (_) {}
@@ -317,20 +317,33 @@
       <div class="field"><label for="detailStatus">Update status (demo teacher workflow)</label><select id="detailStatus"><option>New</option><option>Under review</option><option>In progress</option><option>On hold</option><option>Resolved</option><option>Student confirmation</option></select></div>
       <div class="field"><label for="detailNote">Progress note</label><textarea id="detailNote" placeholder="Add an update for the student..."></textarea></div>
       <div class="form-foot"><button class="primary" id="saveUpdate">Save update</button></div>
-      <div class="field"><label>Update history</label><div>${updates.length?updates.slice().reverse().map(u=>`<div class="notice" style="margin-bottom:6px">${escapeHTML(u.text)}<br><small>${escapeHTML(u.date)}</small></div>`).join(""):"<span style='color:#8793a4;font-size:11px'>No updates yet.</span>"}</div></div>`;
+      <div class="field"><label>Update history</label><div>${updates.length?updates.slice().reverse().map(u=>`<div class="notice" style="margin-bottom:6px">${escapeHTML(u.text)}<br><small>${escapeHTML(u.date)}${u.by?" · "+escapeHTML(u.by):""}</small></div>`).join(""):"<span style='color:#8793a4;font-size:11px'>No updates yet.</span>"}</div></div>`;
     document.getElementById("detailStatus").value=r.status;
     if(currentRole==="student"){
       const statusField=document.getElementById("detailStatus").closest(".field");
       const noteField=document.getElementById("detailNote").closest(".field");
       const saveButton=document.getElementById("saveUpdate").closest(".form-foot");
       statusField.style.display="none";noteField.style.display="none";saveButton.style.display="none";
+      if(r.status==="Student confirmation"){
+        document.getElementById("detailContent").insertAdjacentHTML("beforeend",'<div class="notice">The maintenance team marked this repair as ready for confirmation. Please confirm whether the issue has actually been fixed.</div><div class="form-foot"><button class="primary" id="confirmRepair">✓ Confirm repair</button><button class="secondary" id="reportStillBroken">Still not fixed</button></div>');
+        document.getElementById("confirmRepair").addEventListener("click",()=>{
+          r.status="Resolved";r.updates=Array.isArray(r.updates)?r.updates:[];
+          r.updates.push({text:"Student confirmed that the repair is complete.",date:new Date().toLocaleString(),by:"Demo Student"});
+          saveRequests();detailBackdrop.classList.remove("open");renderRows();showToast("Repair confirmed in this demo.");
+        });
+        document.getElementById("reportStillBroken").addEventListener("click",()=>{
+          r.status="In progress";r.updates=Array.isArray(r.updates)?r.updates:[];
+          r.updates.push({text:"Student reported that the issue is not fully fixed.",date:new Date().toLocaleString(),by:"Demo Student"});
+          saveRequests();detailBackdrop.classList.remove("open");renderRows();showToast("Request returned to In progress.");
+        });
+      }
     }
     detailBackdrop.classList.add("open");
     document.getElementById("saveUpdate").addEventListener("click",()=>{
       const status=document.getElementById("detailStatus").value,note=document.getElementById("detailNote").value.trim();
       const changed=status!==r.status;
       r.status=status;r.updates=Array.isArray(r.updates)?r.updates:[];
-      if(changed||note)r.updates.push({text:(changed?"Status changed to "+status+". ":"")+note,date:new Date().toLocaleString()});
+      if(changed||note)r.updates.push({text:(changed?"Status changed to "+status+". ":"")+note,date:new Date().toLocaleString(),by:"Demo Teacher"});
       saveRequests();renderRows();openDetails(id);showToast("Request updated.");
     });
   }
