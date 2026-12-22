@@ -124,7 +124,7 @@
     .form-grid { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
     .form-foot { display:flex;justify-content:flex-end;gap:8px;margin-top:4px; }
     .notice { color:#8793a4;font-size:9px;line-height:1.5;background:#f7f9fc;padding:10px;border-radius:8px; }
-    @media(max-width:1050px) { .app{grid-template-columns:215px minmax(0,1fr)}main{padding:24px}.content-grid{grid-template-columns:1fr}.right-stack{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(2,1fr)} }
+    .role-switch{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 9px}.role-switch label{font-size:9px;font-weight:800;color:var(--muted)}.role-switch select{border:0;background:transparent;color:var(--navy);font-size:11px;font-weight:800;outline:none}.role-banner{padding:10px 13px;border:1px solid #dce8f7;background:#f5f9ff;border-radius:10px;color:#45617f;font-size:10px;margin:-10px 0 20px}.role-banner strong{color:var(--navy)}.role-banner.teacher{background:#fff9e8;border-color:#f3e5b6;color:#80651c}.role-banner.teacher strong{color:#76570b}.empty-state{padding:28px;text-align:center;color:var(--muted);font-size:11px}.empty-state strong{display:block;color:var(--ink);font-size:13px;margin-bottom:5px}@media(max-width:720px){.role-switch label{display:none}}\n    @media(max-width:1050px) { .app{grid-template-columns:215px minmax(0,1fr)}main{padding:24px}.content-grid{grid-template-columns:1fr}.right-stack{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(2,1fr)} }
     @media(max-width:720px) {
       .app{display:block} aside{display:none} main{padding:18px 14px 35px}
       .topbar{margin-bottom:23px}.campus-pill{display:none}.mobile-menu{display:inline-grid;place-items:center;width:35px;height:35px;border:1px solid var(--line);border-radius:9px;background:white;margin-right:9px}
@@ -165,8 +165,8 @@
         <button id="sidebarReport">＋ Submit a request</button>
       </div>
       <div class="profile">
-        <div class="avatar">ST</div>
-        <div><strong>Demo User</strong><small>Student · MWIT</small></div>
+        <div class="avatar" id="profileAvatar">DS</div>
+        <div><strong id="profileName">Demo Student</strong><small id="profileRole">Student · MWIT</small></div>
       </div>
     </div>
   </aside>
@@ -174,7 +174,7 @@
   <main>
     <div class="topbar">
       <div style="display:flex;align-items:center"><button class="mobile-menu" aria-label="Menu">☰</button><div class="crumb">Workspace <span style="padding:0 7px;color:#c0c8d2">/</span> <b id="crumb">Overview</b></div></div>
-      <div class="top-actions"><div class="campus-pill"><span style="color:#d5a916">●</span> Mahidol Wittayanusorn School</div><button class="bell" aria-label="Notifications">♧</button></div>
+      <div class="top-actions"><div class="role-switch"><label for="roleSelect">PREVIEW AS</label><select id="roleSelect" aria-label="Switch demo role"><option value="student">Student</option><option value="teacher">Teacher</option></select></div><div class="campus-pill"><span style="color:#d5a916">●</span> Mahidol Wittayanusorn School</div><button class="bell" aria-label="Notifications">♧</button></div>
     </div>
 
     <section class="page-head">
@@ -182,7 +182,7 @@
       <button class="primary" id="newRequest">＋ &nbsp; New maintenance request</button>
     </section>
 
-    <section class="stats">
+    <div class="role-banner" id="roleBanner"><strong>Student demo view</strong> — Submit requests and follow your own maintenance reports. Role switching is simulated for demonstration only.</div>\n    <section class="stats">
       <article class="stat"><div class="stat-top"><span>Total requests</span><span class="stat-icon">▤</span></div><strong id="totalCount">24</strong><small>All requests recorded</small></article>
       <article class="stat"><div class="stat-top"><span>Awaiting review</span><span class="stat-icon">◷</span></div><strong id="newCount">05</strong><small>Needs teacher attention</small></article>
       <article class="stat"><div class="stat-top"><span>In progress</span><span class="stat-icon">⚒</span></div><strong id="progressCount">08</strong><small>Currently being handled</small></article>
@@ -248,12 +248,12 @@
   // Prototype only: replace this in-memory data with API calls when the backend is added.
   // Suggested API: POST /api/requests, GET /api/requests, GET /api/requests/:id
   // Teacher workflow: PATCH /api/requests/:id/status and POST /api/requests/:id/updates
-  let demoRequests = [
+  let currentRole = "student";\n  let demoRequests = [
     {id:"DMS-024",title:"Air conditioner not cooling",location:"Dorm A · Room 304",reporter:"N. Kittipong",priority:"High",status:"In progress"},
     {id:"DMS-023",title:"Bathroom tap is leaking",location:"Dorm B · Room 218",reporter:"P. Sirin",priority:"Normal",status:"New"},
     {id:"DMS-022",title:"Ceiling light not working",location:"Dorm A · Room 116",reporter:"T. Napat",priority:"Normal",status:"Resolved"},
     {id:"DMS-021",title:"Wi-Fi connection unstable",location:"Dorm C · 3rd Floor",reporter:"W. Ploy",priority:"Low",status:"On hold"},
-    {id:"DMS-020",title:"Wardrobe door came loose",location:"Dorm B · Room 105",reporter:"K. Than",priority:"Low",status:"In progress"}
+    {id:"DMS-020",title:"Wardrobe door came loose",location:"Dorm B · Room 105",reporter:"K. Than",priority:"Low",status:"In progress"},\n    {id:"DMS-019",title:"Desk drawer is stuck",location:"Dorm A · Room 212",reporter:"You",priority:"Normal",status:"In progress",category:"Furniture",description:"The top drawer is stuck and cannot be opened.",updates:[{text:"Maintenance team is checking the drawer runners.",date:"Dec 21, 2026 · 13:20"}]},\n    {id:"DMS-018",title:"Shower drain is clogged",location:"Dorm A · Room 212",reporter:"You",priority:"High",status:"Resolved",category:"Plumbing",description:"Water was draining very slowly from the shower.",updates:[{text:"Drain cleared. Please confirm that the issue is fixed.",date:"Dec 20, 2026 · 15:45"}]}
   ];
   // Restore this browser's demo data. This is local-only, not a shared database.
   try { const saved = JSON.parse(localStorage.getItem("dms.requests") || "null"); if (Array.isArray(saved)) demoRequests = saved; } catch (_) {}
@@ -269,14 +269,15 @@
   function renderRows(){
     const query=document.getElementById("searchInput").value.toLowerCase();
     const filter=document.getElementById("statusFilter").value;
-    const trackingOnly = document.body.dataset.view === "tracking";
+    const trackingOnly = currentRole === "student" || document.body.dataset.view === "tracking";
     const rows=demoRequests.filter(r=>(!trackingOnly||r.reporter==="You")&&(filter==="all"||r.status===filter)&&[r.id,r.title,r.location,r.reporter].join(" ").toLowerCase().includes(query));
     const cls={"New":"s-new","In progress":"s-progress","Resolved":"s-done","On hold":"s-wait"};
     document.getElementById("requestRows").innerHTML=rows.map(r=>`<tr data-id="${escapeHTML(r.id)}"><td><span class="case-title">${escapeHTML(r.title)}</span><span class="case-id">${escapeHTML(r.id)} · Demo request</span></td><td class="location">${escapeHTML(r.location)}</td><td>${escapeHTML(r.reporter)}</td><td><span class="priority ${r.priority==="High"?"p-high":r.priority==="Normal"?"p-normal":"p-low"}">● ${escapeHTML(r.priority)}</span></td><td><span class="status ${cls[r.status]||"s-wait"}">${escapeHTML(r.status)}</span></td></tr>`).join("")||'<tr><td colspan="5" style="color:#8a96a8;text-align:center;padding:28px">No matching requests found.</td></tr>';
-    document.getElementById("totalCount").textContent=String(24+Math.max(0,demoRequests.length-5)).padStart(2,"0");
-    document.getElementById("newCount").textContent=String(demoRequests.filter(r=>r.status==="New").length+4).padStart(2,"0");
-    document.getElementById("progressCount").textContent=String(demoRequests.filter(r=>r.status==="In progress").length+6).padStart(2,"0");
-    document.getElementById("doneCount").textContent=String(demoRequests.filter(r=>r.status==="Resolved").length+9).padStart(2,"0");
+    const visible=currentRole==="student"?demoRequests.filter(r=>r.reporter==="You"):demoRequests;
+    document.getElementById("totalCount").textContent=String(visible.length).padStart(2,"0");
+    document.getElementById("newCount").textContent=String(visible.filter(r=>r.status==="New"||r.status==="Under review").length).padStart(2,"0");
+    document.getElementById("progressCount").textContent=String(visible.filter(r=>r.status==="In progress"||r.status==="On hold").length).padStart(2,"0");
+    document.getElementById("doneCount").textContent=String(visible.filter(r=>r.status==="Resolved"||r.status==="Student confirmation").length).padStart(2,"0");
     document.querySelectorAll("#requestRows tr[data-id]").forEach(row=>row.addEventListener("click",()=>openDetails(row.dataset.id)));
   }
   document.getElementById("searchInput").addEventListener("input",renderRows);
@@ -318,6 +319,12 @@
       <div class="form-foot"><button class="primary" id="saveUpdate">Save update</button></div>
       <div class="field"><label>Update history</label><div>${updates.length?updates.slice().reverse().map(u=>`<div class="notice" style="margin-bottom:6px">${escapeHTML(u.text)}<br><small>${escapeHTML(u.date)}</small></div>`).join(""):"<span style='color:#8793a4;font-size:11px'>No updates yet.</span>"}</div></div>`;
     document.getElementById("detailStatus").value=r.status;
+    if(currentRole==="student"){
+      const statusField=document.getElementById("detailStatus").closest(".field");
+      const noteField=document.getElementById("detailNote").closest(".field");
+      const saveButton=document.getElementById("saveUpdate").closest(".form-foot");
+      statusField.style.display="none";noteField.style.display="none";saveButton.style.display="none";
+    }
     detailBackdrop.classList.add("open");
     document.getElementById("saveUpdate").addEventListener("click",()=>{
       const status=document.getElementById("detailStatus").value,note=document.getElementById("detailNote").value.trim();
@@ -330,6 +337,36 @@
   document.getElementById("closeDetails").addEventListener("click",()=>detailBackdrop.classList.remove("open"));
   detailBackdrop.addEventListener("click",e=>{if(e.target===detailBackdrop)detailBackdrop.classList.remove("open")});
   renderRows();
+
+  // Demo-only role preview: this is not real MWIT authentication or authorization.
+  function setRole(role){
+    currentRole=role;
+    const teacher=role==="teacher";
+    document.getElementById("roleSelect").value=role;
+    document.getElementById("profileAvatar").textContent=teacher?"DT":"DS";
+    document.getElementById("profileName").textContent=teacher?"Demo Teacher":"Demo Student";
+    document.getElementById("profileRole").textContent=teacher?"Teacher · MWIT":"Student · MWIT";
+    document.getElementById("roleBanner").className="role-banner"+(teacher?" teacher":"");
+    document.getElementById("roleBanner").innerHTML=teacher?"<strong>Teacher demo view</strong> — Review all student requests, change statuses and add progress notes.":"<strong>Student demo view</strong> — Submit requests and follow your own maintenance reports. Role switching is simulated for demonstration only.";
+    document.querySelectorAll('[data-view="insights"],[data-view="dorms"],[data-view="team"]').forEach(el=>el.style.display=teacher?"flex":"none");
+    document.querySelector('[data-view="tracking"]').style.display=teacher?"none":"flex";
+    document.querySelectorAll(".nav-item").forEach(el=>el.classList.toggle("active",el.dataset.view==="overview"));
+    document.body.dataset.view="overview";
+    document.getElementById("pageTitle").textContent=teacher?"Good morning, Demo Teacher ✦":"Good morning, Demo Student ✦";
+    document.getElementById("pageIntro").textContent=teacher?"Review maintenance requests and coordinate dormitory repairs.":"A clear overview of the maintenance requests you have submitted.";
+    document.getElementById("crumb").textContent="Overview";
+    document.querySelector(".panel-head h2").textContent=teacher?"Recent maintenance requests":"My maintenance requests";
+    document.querySelector(".panel-head p").textContent=teacher?"Review reported issues and follow their progress":"Follow the progress of issues you have reported";
+    document.querySelector(".highlight h3").textContent=teacher?"Keep every repair moving forward.":"Small issues deserve timely attention.";
+    document.querySelector(".highlight p").textContent=teacher?"Review new reports, share progress and keep students informed.":"Report a problem, let the dormitory team take it from there, and stay informed at every step.";
+    document.getElementById("sidebarReport").style.display=teacher?"none":"inline-block";
+    document.getElementById("highlightReport").style.display=teacher?"none":"inline-block";
+    document.getElementById("newRequest").style.display=teacher?"none":"inline-block";
+    document.getElementById("viewAll").textContent=teacher?"Manage requests ↗":"View my requests ↗";
+    renderRows();
+  }
+  document.getElementById("roleSelect").addEventListener("change",e=>setRole(e.target.value));
+  setRole("student");
 </script>
 </body>
 </html>
